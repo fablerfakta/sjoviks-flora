@@ -74,6 +74,10 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--rose);outline-offse
 .pick{flex:1 1 200px;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
 .pick .pm{color:var(--mute);font-size:15px}.pick b{flex:1;font-weight:700;line-height:1.2}.pick .dot{flex:none;width:14px;height:14px}
 .mk.dim{opacity:.22}
+.photo{position:absolute;top:8px;right:8px;width:clamp(110px,30%,180px);background:var(--panel);border-radius:14px;box-shadow:0 6px 18px #0005;overflow:hidden;z-index:3}
+.photo[hidden]{display:none}.photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--land)}
+.pcap{padding:6px 8px 7px;line-height:1.2}.pcap b{display:block;font-size:13px}.pcap a{font-size:11px;color:var(--mute)}
+.px{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;line-height:1;z-index:1}
 .lbl text{fill:#1d2a20;stroke:#fffdf3;stroke-width:5px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
 #addBtn{background:#f7c6d8;border-color:#f7c6d8;color:#6b1d3a}
 #listBtn{background:#c4e2f3;border-color:#c4e2f3;color:#173e55;font-weight:700}
@@ -129,6 +133,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--rose);outline-offse
 <g transform="translate(1180,1395)" stroke="var(--ink)" stroke-width="4"><path d="M0,0H210M0,-12V12M210,-12V12"/><text x="105" y="-16" text-anchor="middle" font-size="26" stroke="none" fill="var(--ink)">10 m</text></g></g>
     <g id="marks"></g>
   </svg>
+  <div class="photo" id="photo" hidden><button class="px" id="px" aria-label="Stäng bild">×</button><a id="pa" target="_blank" rel="noopener"><img id="pimg" alt=""></a><div class="pcap"><b id="pname"></b><a id="pcred" target="_blank" rel="noopener">Bild: Wikipedia</a></div></div>
   <div class="hint" id="hint"><span id="hintTxt">Tryck på kartan där växten står</span><button id="hintX">Avbryt</button></div>
   <div class="zoom"><button id="zin" aria-label="Zooma in">+</button><button id="zout" aria-label="Zooma ut">−</button><button id="zfit" aria-label="Hela kartan" style="font-size:15px">⤢</button></div>
 </div>
@@ -240,20 +245,39 @@ function hint(txt){$('#hint').classList.toggle('on',!!txt);if(txt)$('#hintTxt').
 $('#hintX').onclick=()=>{mode=null;moving=null;art=null;hint()};
 $('#addBtn').onclick=()=>{close();mode='add';art=null;hint('Tryck på kartan där du har planterat');wrap.scrollIntoView({behavior:'smooth',block:'center'})};
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const had=!!(only||mq);only=null;mq='';$('#mq').value='';sel=null;pick(null);filter=(!had&&filter===b.dataset.f)?'none':b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filter));drawMarks()});
+const imgCache={};let photoFor=null;
+function hidePhoto(){photoFor=null;$('#photo').hidden=true}
+$('#px').onclick=e=>{e.stopPropagation();hidePhoto()};
+$('#photo').addEventListener('pointerdown',e=>e.stopPropagation());
+async function wikiImg(s){
+  const key=s.id+'|'+s.latin+'|'+s.name;if(key in imgCache)return imgCache[key];
+  const lat=(s.latin||'').replace(/'[^']*'/g,'').replace(/\b(subsp|var|f)\..*$/,'').trim().split(/\s+/).filter(w=>w&&w!=='×').slice(0,2).join(' ');
+  const tries=[];if(lat){tries.push(['sv',lat],['en',lat])}tries.push(['sv',s.name.replace(/\(.*?\)|'[^']*'|\?/g,'').trim()]);
+  for(const [lang,t] of tries){try{
+    const r=await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g,'_'))}`);
+    if(!r.ok)continue;const d=await r.json();const src=(d.thumbnail||d.originalimage||{}).source;
+    if(src&&/^https:\/\//.test(src)){return imgCache[key]={src,url:(d.content_urls&&d.content_urls.mobile&&d.content_urls.mobile.page)||`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t)}`}}
+  }catch(e){}}
+  return imgCache[key]=null}
+async function showPhoto(s){photoFor=s.id;const box=$('#photo');
+  $('#pname').textContent=s.name;box.hidden=true;
+  const r=await wikiImg(s);if(photoFor!==s.id)return;
+  if(!r){box.hidden=true;return}
+  $('#pimg').src=r.src;$('#pimg').alt=s.name;$('#pa').href=r.url;$('#pcred').href=r.url;box.hidden=false}
 function pick(pid){const p=pid&&S.plants.find(q=>q.id===pid);const el=$('#pick');
-  if(!p){sel=null;el.innerHTML='<span class="pm">Tryck på en siffra på kartan</span>';drawMarks();return}
+  if(!p){sel=null;if(!only)hidePhoto();el.innerHTML='<span class="pm">Tryck på en siffra på kartan</span>';drawMarks();return}
   sel=pid;const s=sp(p.sid);
   el.innerHTML=`<span class="pn"><b>${s.nr} · ${esc(s.name)}</b>${s.latin?`<i>${esc(s.latin)}</i>`:''}</span><button class="btn small" id="pe">Ändra</button>`;
-  $('#pe').onclick=()=>plantSheet(pid);drawMarks()}
+  $('#pe').onclick=()=>plantSheet(pid);showPhoto(s);drawMarks()}
 function showHits(){const H=hits();const el=$('#pick');
   if(!H){pick(sel);return}
   const ps=S.plants.filter(p=>H.includes(p.sid));
   if(!H.length){el.innerHTML='<span class="pm">Ingen växt heter så</span>'}
   else{const names=[...new Set(H.map(id=>sp(id).name))];
-    const one=H.length===1?sp(H[0]):null;
+    const one=H.length===1?sp(H[0]):null;if(one){if(photoFor!==one.id)showPhoto(one)}else hidePhoto();
     el.innerHTML=one?`<span class="pn"><b>${esc(one.name)}</b>${one.latin?`<i>${esc(one.latin)}</i>`:''}</span><span class="pm">${ps.length} st</span>`:`<b>${names.length+' arter'}</b><span class="pm">${ps.length} på kartan</span>`}
   drawMarks()}
-$('#mq').addEventListener('input',e=>{only=null;mq=e.target.value.trim().toLowerCase();sel=null;showHits()});
+$('#mq').addEventListener('input',e=>{only=null;if(!e.target.value.trim())hidePhoto();mq=e.target.value.trim().toLowerCase();sel=null;showHits()});
 function zoomHits(){const H=hits();const ps=H?S.plants.filter(p=>H.includes(p.sid)):[];
   if(!ps.length)return;let x0=Math.min(...ps.map(p=>p.x)),x1=Math.max(...ps.map(p=>p.x)),y0=Math.min(...ps.map(p=>p.y)),y1=Math.max(...ps.map(p=>p.y));
   const w=Math.max(x1-x0+240,500),h=Math.max(y1-y0+240,500);const W2=Math.max(w,h*asp());vb={x:(x0+x1)/2-W2/2,y:(y0+y1)/2-W2/asp()/2,w:W2,h:W2/asp()};setVB()}
@@ -272,7 +296,7 @@ $('#listBtn').onclick=()=>{
     sheet.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===listSort));
     sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const s=sp(b.dataset.o);close();
       if(!S.plants.some(p=>p.sid===s.id)){speciesSheet(s.id);return}
-      only=s.id;mq=s.name.toLowerCase();$('#mq').value=s.name;sel=null;showHits();zoomHits();wrap.scrollIntoView({behavior:'smooth',block:'center'})})};
+      only=s.id;mq=s.name.toLowerCase();$('#mq').value=s.name;sel=null;showHits();zoomHits();showPhoto(s);wrap.scrollIntoView({behavior:'smooth',block:'center'})})};
   sheet.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{listSort=b.dataset.sort;fill()});
   $('#cx').onclick=close;fill()};
 
