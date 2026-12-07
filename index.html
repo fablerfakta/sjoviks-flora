@@ -301,10 +301,13 @@ function addForm(x,y,sid){
 }
 function plantSheet(pid){const p=S.plants.find(q=>q.id===pid);if(!p)return;const s=sp(p.sid);
   open(`<h3>${s.nr} · ${esc(s.name)}</h3><p class="sub">${s.latin?`<i>${esc(s.latin)}</i> · `:''}${s.cat==='tree'?'Träd & buskar':'Blommor'}${p.date?' · registrerad '+fmt(p.date):''}</p>
-  <form id="f"><label class="fld"><span>Datum</span><input id="fd" type="date" value="${esc(p.date)}"></label>
+  <form id="f"><label class="fld"><span>Namn</span><input id="pnm" value="${esc(s.name)}"></label>
+  <label class="fld"><span>Latinskt namn</span><input id="plt" value="${esc(s.latin||'')}" placeholder="t.ex. Malus domestica"></label>
+  ${S.plants.filter(q=>q.sid===s.id).length>1?`<p class="sub">Namnet ändras för alla ${S.plants.filter(q=>q.sid===s.id).length} växter med nummer ${s.nr}.</p>`:''}
+  <label class="fld"><span>Datum</span><input id="fd" type="date" value="${esc(p.date)}"></label>
   <label class="fld"><span>Anteckning om just denna</span><textarea id="fo" rows="2">${esc(p.note)}</textarea></label>
   <div class="row"><button class="btn go">Spara</button><button type="button" class="btn" id="mv">Flytta</button><button type="button" class="btn" id="sa">Om arten</button><button type="button" class="btn danger" id="rm">Ta bort</button></div></form>`);
-  $('#f').onsubmit=e=>{e.preventDefault();p.date=$('#fd').value;p.note=$('#fo').value.trim();save('Sparat');close()};
+  $('#f').onsubmit=e=>{e.preventDefault();s.name=$('#pnm').value.trim()||s.name;s.latin=$('#plt').value.trim();p.date=$('#fd').value;p.note=$('#fo').value.trim();save('Sparat');close();render();if(mq)showHits();else pick(sel)};
   $('#mv').onclick=()=>{close();moving=pid;hint('Tryck där '+s.name.toLowerCase()+' ska stå')};
   $('#sa').onclick=()=>speciesSheet(s.id);
   $('#rm').onclick=e=>{if(e.target.dataset.ok){S.plants=S.plants.filter(q=>q.id!==pid);save('Borttagen');close();render();drawMarks()}else{e.target.dataset.ok=1;e.target.textContent='Tryck igen för att ta bort'}};
