@@ -39,7 +39,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--rose);outline-offse
 .hl{min-width:0}
 .top h1{font-size:clamp(26px,7.4vw,44px);color:#b8e6a3;display:flex;align-items:center;gap:6px;white-space:nowrap}.top h1 .fl{width:1.05em;height:1.05em;flex:none}
 .dl{margin-top:10px;border:1px solid #ffffff66;background:#ffffff14;color:#f3f8ef;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:34px;display:inline-flex;align-items:center;gap:6px}
-.foot{text-align:center;padding:14px 16px 28px;font-size:13px;color:var(--mute)}.foot a{color:inherit;font-weight:700}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:15;text-align:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:13px;color:var(--mute);background:var(--bg);border-top:1px solid var(--line)}
+body{padding-bottom:calc(46px + env(safe-area-inset-bottom))}.foot a{color:inherit;font-weight:700}
 .top p{margin:4px 0 0;color:#cfe3cf;font-size:15px}
 .stats{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin-top:8px;width:max-content}
 .stats div{font-size:13px;color:#cfe3cf;white-space:nowrap}.stats b{font:400 17px/1.2 "Young Serif",serif;color:#fff;margin-right:5px}
