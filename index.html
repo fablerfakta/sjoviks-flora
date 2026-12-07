@@ -166,6 +166,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--rose);outline-offse
 .danger{color:#b3261e;border-color:#e3b2ad}
 .sorter{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:4px 0 8px}.sorter button{border:0;background:none;border-radius:999px;min-height:40px;font-size:15px}.sorter button[aria-pressed=true]{background:var(--moss2);color:#fff;font-weight:700}
 .lat{color:var(--mute);font-size:13px}
+.mini{width:16px;height:16px;vertical-align:-2px;margin-right:6px}
 .steps{padding-left:22px;margin:8px 0}.steps li{margin:8px 0;line-height:1.45}
 .lh{font:700 15px Figtree,sans-serif;margin:16px 0 4px;display:flex;justify-content:space-between}.lh span{color:var(--mute);font-weight:400}
 textarea.mono{font:13px/1.4 ui-monospace,monospace;min-height:140px}
@@ -263,7 +264,7 @@ $('#listBtn').onclick=()=>{
   const lab={tree:'Träd & buskar',flower:'Blommor'};
   const grp=c=>{const L=S.species.filter(s=>s.cat===c).sort(listSort==='az'?(a,b)=>a.name.localeCompare(b.name,'sv'):(a,b)=>a.nr-b.nr);
     return (cats.length>1?`<h4 class="lh">${lab[c]} <span>${L.length} arter</span></h4>`:'')+L.map(s=>{const n=S.plants.filter(p=>p.sid===s.id).length;
-      return `<button class="sp-row" data-o="${esc(s.id)}"><span class="nr" style="background:${col(s.cat)}">${s.nr}</span><span class="nm">${esc(s.name)}${s.latin?`<br><i class="lat">${esc(s.latin)}</i>`:''}</span><span class="cnt">${n?n+' st':'saknar plats'}</span></button>`}).join('')};
+      return `<button class="sp-row" data-o="${esc(s.id)}"><span class="nr" style="background:${col(s.cat)}">${s.nr}</span><span class="nm"><svg class="mini" viewBox="0 0 20 20" aria-hidden="true"><g fill="${s.cat==='tree'?'var(--moss2)':'var(--rose)'}">${[0,72,144,216,288].map(r=>`<ellipse cx="10" cy="5.2" rx="3.3" ry="4.6" transform="rotate(${r} 10 10)"/>`).join('')}</g><circle cx="10" cy="10" r="2.4" fill="#f6c343"/></svg>${esc(s.name)}${s.latin?`<br><i class="lat">${esc(s.latin)}</i>`:''}</span><span class="cnt">${n?n+' st':'saknar plats'}</span></button>`}).join('')};
   open(`<h3>${cats.length>1?'Alla växter':lab[cats[0]]}</h3><p class="sub">Tryck på en växt för att se var den står.</p>
   <div class="sorter" role="group" aria-label="Sortera"><button data-sort="nr">Nummerordning</button><button data-sort="az">Bokstavsordning</button></div>
   <div id="lbody"></div><div class="row"><button class="btn" id="cx">Stäng</button></div><div class="row" style="margin-top:22px"><button class="btn small" id="expBtn">Säkerhetskopia</button><button class="btn small" id="impBtn">Läs in kopia</button><button class="btn small" id="renBtn">Byt namn på appen</button></div><p class="sub" style="margin-top:8px">${esc($('#saveState').textContent)}</p>`);bindTools();
