@@ -276,9 +276,10 @@ $('#listBtn').onclick=()=>{
 
 /* --- ark (dialoger) --- */
 const sheet=$('#sheet'),veil=$('#veil');
-function open(html){sheet.innerHTML=html;sheet.classList.add('on');veil.classList.add('on');const f=sheet.querySelector('input,select,textarea,button');f&&setTimeout(()=>f.focus({preventScroll:true}),260)}
+let openedAt=0;
+function open(html){openedAt=Date.now();sheet.innerHTML=html;sheet.classList.add('on');veil.classList.add('on');const f=sheet.querySelector('input,select,textarea,button');f&&setTimeout(()=>f.focus({preventScroll:true}),260)}
 function close(){sheet.classList.remove('on');veil.classList.remove('on')}
-veil.onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+veil.onclick=()=>{if(Date.now()-openedAt>500)close()};document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function nextNr(cat){return Math.max(0,...S.species.filter(s=>s.cat===cat).map(s=>s.nr))+1}
 function spOptions(sel){const g=c=>S.species.filter(s=>s.cat===c).sort((a,b)=>a.nr-b.nr).map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${s.nr} · ${esc(s.name)}</option>`).join('');
   return `<option value="new">+ Ny art (ej i listan)</option><optgroup label="Träd & buskar">${g('tree')}</optgroup><optgroup label="Blommor">${g('flower')}</optgroup>`}
