@@ -166,6 +166,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--rose);outline-offse
 .danger{color:#b3261e;border-color:#e3b2ad}
 .sorter{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin:4px 0 8px}.sorter button{border:0;background:none;border-radius:999px;min-height:40px;font-size:15px}.sorter button[aria-pressed=true]{background:var(--moss2);color:#fff;font-weight:700}
 .lat{color:var(--mute);font-size:13px}
+.steps{padding-left:22px;margin:8px 0}.steps li{margin:8px 0;line-height:1.45}
 .lh{font:700 15px Figtree,sans-serif;margin:16px 0 4px;display:flex;justify-content:space-between}.lh span{color:var(--mute);font-weight:400}
 textarea.mono{font:13px/1.4 ui-monospace,monospace;min-height:140px}
 </style>
@@ -363,8 +364,19 @@ if(!standalone&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.te
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;dl.hidden=false});
 addEventListener('appinstalled',()=>{dl.hidden=true});
 dl.onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;return}
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  open(`<h3>Ladda ner appen</h3><p class="sub">Så lägger du Sjöviks Flora på hemskärmen:</p>${ios?'<p>Tryck på <b>Dela</b>-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.</p>':'<p>Öppna webbläsarens meny <b>⋮</b> och välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>.</p>'}<div class="row"><button class="btn" id="cx">Stäng</button></div>`);$('#cx').onclick=close};
+  const ua=navigator.userAgent;
+  const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const inApp=/FBAN|FBAV|Instagram|Messenger|Line\/|GSA\/|Snapchat|LinkedIn|wv\)/i.test(ua);
+  const notSafari=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+  const shareIco='<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  let body;
+  if(ios&&(inApp||notSafari)){body=`<ol class="steps"><li>Den här webbläsaren kan inte lägga appen på hemskärmen. Kopiera länken och öppna den i <b>Safari</b>.</li><li>Tryck sedan på <b>Ladda ner appen</b> igen i Safari.</li></ol><div class="row"><button class="btn go" id="cpl">Kopiera länken</button></div>`}
+  else if(ios){body=`<ol class="steps"><li>Tryck på <b>Dela</b> ${shareIco} längst ner i Safari (eller uppe till höger på iPad).</li><li>Bläddra ner och välj <b>Lägg till på hemskärmen</b>.</li><li>Tryck på <b>Lägg till</b>. Nu finns Sjöviks Flora som en app med praktlysingen som ikon.</li></ol>`}
+  else if(inApp){body=`<ol class="steps"><li>Öppna länken i <b>Chrome</b> (menyn ⋮ → Öppna i webbläsare).</li><li>Tryck sedan på <b>Ladda ner appen</b> igen.</li></ol><div class="row"><button class="btn go" id="cpl">Kopiera länken</button></div>`}
+  else{body=`<ol class="steps"><li>Öppna webbläsarens meny <b>⋮</b>.</li><li>Välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>.</li></ol>`}
+  open(`<h3>Ladda ner appen</h3><p class="sub">Sjöviks Flora läggs på hemskärmen som en vanlig app.</p>${body}<p class="sub">Adress: ${esc(location.href.split('#')[0])}</p><div class="row"><button class="btn" id="cx">Stäng</button></div>`);
+  $('#cx').onclick=close;
+  const c=$('#cpl');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);c.textContent='Kopierad!'}catch(e){c.textContent='Kopiera adressen nedan'}}};
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 render();fitAll();setVB();
 new ResizeObserver(()=>setVB()).observe(wrap);
