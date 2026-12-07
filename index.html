@@ -135,7 +135,6 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--rose);outline-offse
   </svg>
   <div class="photo" id="photo" hidden><button class="px" id="px" aria-label="Stäng bild">×</button><a id="pa" target="_blank" rel="noopener"><img id="pimg" alt=""></a><div class="pcap"><b id="pname"></b><a id="pcred" target="_blank" rel="noopener">Bild: Wikipedia</a></div></div>
   <div class="hint" id="hint"><span id="hintTxt">Tryck på kartan där växten står</span><button id="hintX">Avbryt</button></div>
-  <div class="zoom"><button id="zin" aria-label="Zooma in">+</button><button id="zout" aria-label="Zooma ut">−</button><button id="zfit" aria-label="Hela kartan" style="font-size:15px">⤢</button></div>
 </div>
 
 <style>
@@ -234,7 +233,7 @@ function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
   if(ptrs.size===0){if(start&&!moved)tap(e.clientX,e.clientY,start.t);start=null;pinch0=null}}
 wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);start=null});
 wrap.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY>0?1.15:0.87,e.clientX,e.clientY)},{passive:false});
-$('#zin').onclick=()=>zoomAt(.7);$('#zout').onclick=()=>zoomAt(1.4);$('#zfit').onclick=()=>{fitAll();setVB()};
+
 
 function tap(cx,cy,t){
   const p=toSvg(cx,cy),x=Math.round(p.x),y=Math.round(p.y);
