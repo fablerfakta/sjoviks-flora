@@ -189,7 +189,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* --- vy och markörer --- */
 const UPM=21;const RBLOCK=1;const RSTYLE='plank';
 function drawRuler(){const r=$('#ruler');const W=wrap.clientWidth;if(!W)return;
-  const meters=vb.w/UPM,pxm=W/meters;const BR='#5a3210',OR='#e08a2a';
+  const meters=vb.w/UPM,pxm=W/meters;const BR='#5a3210',OR='#f7d993',BL='#cfa47c';
   const blk=window.__rblock||RBLOCK;
   const lab=[1,2,5,10,20].find(s=>s*pxm>=26)||20;
   const tick=pxm>=6?1:lab;
@@ -199,7 +199,7 @@ function drawRuler(){const r=$('#ruler');const W=wrap.clientWidth;if(!W)return;
     g+=`<text x="3" y="23" style="fill:#fff">0</text><text x="${W-3}" y="23" text-anchor="end" style="fill:#fff">${meters.toFixed(meters<20?1:0).replace('.',',')} m</text>`;
     r.setAttribute('viewBox',`0 0 ${W} 30`);r.innerHTML=g;return}
   let g=`<rect x="0" y="0" width="${W}" height="30" fill="#f7e9cc"/><path d="M0,0.5H${W}M0,29.5H${W}" stroke="${BR}" stroke-width="1"/>`;
-  for(let m=0,k=0;m<meters;m+=blk,k++){const x=m*pxm,w=Math.min(blk*pxm,W-x);g+=`<rect x="${x.toFixed(1)}" y="20" width="${w.toFixed(1)}" height="9" fill="${k%2?OR:BR}"/>`}
+  for(let m=0,k=0;m<meters;m+=blk,k++){const x=m*pxm,w=Math.min(blk*pxm,W-x);g+=`<rect x="${x.toFixed(1)}" y="20" width="${w.toFixed(1)}" height="9" fill="${k%2?OR:BL}"/>`}
   for(let m=0;m<=meters+0.001;m+=tick){const x=m*pxm;const maj=Math.abs(m/lab-Math.round(m/lab))<1e-6;
     g+=`<path d="M${x.toFixed(1)},0V${maj?7:4}" stroke="${BR}" stroke-width="1"/>`;
     if(maj&&m>0&&x<W-40)g+=`<text x="${x.toFixed(1)}" y="17" text-anchor="middle">${+m.toFixed(1)}</text>`}
