@@ -436,5 +436,5 @@ addEventListener('resize',()=>setVB());
 new ResizeObserver(()=>setVB()).observe(wrap);
 }
 </script>
-<script>(function(){function fitWrap(){var w=document.getElementById('wrap'),f=document.querySelector('.foot');if(!w)return;w.style.removeProperty('max-width');var top=w.getBoundingClientRect().top+window.scrollY,fh=f?f.offsetHeight:0,avail=window.innerHeight-top-fh-2;var mw=Math.max(240,avail*1288/1364);if(mw<w.parentElement.clientWidth)w.style.setProperty('max-width',mw+'px','important');}window.addEventListener('resize',fitWrap);window.addEventListener('load',fitWrap);setTimeout(fitWrap,50);setTimeout(fitWrap,600);})();</script></body>
+</body>
 </html>
