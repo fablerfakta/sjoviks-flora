@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#96d0ec",
   "theme_color": "#24502f",
-  "icon2s": [
+  "icons": [
     {"src": "icon2-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icon2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "icon2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
