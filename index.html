@@ -196,7 +196,7 @@ function drawRuler(){const r=$('#ruler');const W=wrap.clientWidth;if(!W)return;
   for(let m=0,k=0;m<meters;m+=blk,k++){const x=m*pxm,w=Math.min(blk*pxm,W-x);g+=`<rect x="${x.toFixed(1)}" y="20" width="${w.toFixed(1)}" height="9" fill="${k%2?OR:BR}"/>`}
   for(let m=0;m<=meters+0.001;m+=tick){const x=m*pxm;const maj=Math.abs(m/lab-Math.round(m/lab))<1e-6;
     g+=`<path d="M${x.toFixed(1)},0V${maj?7:4}" stroke="${BR}" stroke-width="1"/>`;
-    if(maj&&m>0&&x<W-30)g+=`<text x="${x.toFixed(1)}" y="17" text-anchor="middle">${+m.toFixed(1)}</text>`}
+    if(maj&&m>0&&x<W-40)g+=`<text x="${x.toFixed(1)}" y="17" text-anchor="middle">${+m.toFixed(1)}</text>`}
   g+=`<text x="3" y="17">0</text><text x="${W-3}" y="17" text-anchor="end">${meters.toFixed(meters<20?1:0).replace('.',',')} m</text>`;
   r.setAttribute('viewBox',`0 0 ${W} 30`);r.innerHTML=g}
 function setVB(){clampVB();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);drawRuler();drawMarks()}
@@ -405,6 +405,12 @@ dl.onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=nul
   const c=$('#cpl');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);c.textContent='Kopierad!'}catch(e){c.textContent='Kopiera adressen nedan'}}};
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 render();fitAll();setVB();
+function fitWrap(){const foot=document.querySelector('.foot');const fh=foot?foot.offsetHeight:0;
+  const top=wrap.getBoundingClientRect().top+scrollY;const avail=innerHeight-top-fh-4;
+  const full=Math.min(document.documentElement.clientWidth,innerHeight*0.88*1288/1364);
+  const h=Math.max(300,avail);const w=Math.min(full,h*1288/1364);
+  wrap.style.maxWidth=w+'px'}
+fitWrap();addEventListener('resize',()=>{fitWrap();setVB()});
 new ResizeObserver(()=>setVB()).observe(wrap);
 }
 </script>
